@@ -39,6 +39,8 @@
    - `ECARD_STORAGE=supabase`：显式切换到 Supabase。只配置前两个变量不会切换线上，这样可以在建表完成前安全部署代码；设为 `blobs` 可强制切回原存储。
 3. 重新部署。
 
+> Netlify 的 Secrets Scanning 会把“机密环境变量”的值在仓库源码中的出现判定为泄露。`ECARD_STORAGE` 的值是 `supabase`，会出现在多个源码文件中，因此**不要**勾选它的“包含机密值”，只需要把 `SUPABASE_SERVICE_ROLE_KEY` 设为机密值。否则构建会因为 `Secrets scanning found secrets in build` 失败。`SUPABASE_URL` 可以设为机密值，但不要把实际值写进仓库。
+
 本地的 `.env.example` 是模板；`.env` 已被 `.gitignore` 忽略。未配置 Supabase 时，线上会继续使用原来的 Netlify Blobs 数据，因此可以安全地逐步切换。
 
 > 已在使用 Netlify Blobs 的站点如需保留旧账号、好友或战绩，请在切换前先做一次数据迁移；否则新环境从空库开始。
