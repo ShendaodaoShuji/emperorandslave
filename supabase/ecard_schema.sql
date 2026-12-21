@@ -76,8 +76,8 @@ begin
   if p_only_if_match is not null then
     update public.ecard_kv
        set value = p_value
-     where key = p_key
-       and version = p_only_if_match
+     where ecard_kv.key = p_key
+       and ecard_kv.version = p_only_if_match
     returning ecard_kv.version into v_version;
 
     if v_version is null then
