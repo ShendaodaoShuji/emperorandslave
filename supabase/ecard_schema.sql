@@ -109,3 +109,6 @@ grant execute on function public.ecard_kv_set(text, jsonb, boolean, bigint) to s
 
 comment on function public.ecard_kv_set(text, jsonb, boolean, bigint) is
   'E牌 KV 写入：支持 only-if-new 与基于 version 的乐观并发。';
+
+-- 让 PostgREST 立即刷新 schema 缓存。
+notify pgrst, 'reload schema';
