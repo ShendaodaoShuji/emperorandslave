@@ -32,6 +32,7 @@
   --felt-2:#071611;
   --slate:#a5b0ad;
   --radius:14px;
+  --main-nav-h:64px;
   --shadow-lg:0 30px 90px rgba(0,0,0,.55);
   --ease:cubic-bezier(.2,.7,.2,1);
   --font-ui:"Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",Arial,sans-serif;
@@ -152,7 +153,7 @@ a{color:inherit}
    ============================================================ */
 .title-screen{
   display:flex;flex-direction:column;
-  padding:0 clamp(16px,2.6vw,36px);
+  padding:0 clamp(16px,2.6vw,36px) calc(var(--main-nav-h) + env(safe-area-inset-bottom,0px));
   isolation:isolate;
   overflow:hidden;
 }
@@ -1753,6 +1754,108 @@ a{color:inherit}
   .title-dock-account,.title-dock-link,.mini-btn,.online-tab{transition:none}
 }
 
+/* ---------- Main tabs / hub screens ---------- */
+.main-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:900;
+  display:flex;justify-content:center;
+  padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(6,9,7,.92),rgba(4,6,5,.985));
+  backdrop-filter:blur(16px);
+  box-shadow:0 -14px 40px rgba(0,0,0,.30);
+}
+.main-nav__inner{width:100%;max-width:620px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.main-nav__tab{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:52px;padding:7px 0 6px;border:0;background:transparent;
+  color:var(--muted-2);font-family:var(--font-cn);font-size:11px;line-height:1.15;
+  letter-spacing:.16em;transition:color .2s;
+}
+.main-nav__tab .icon{
+  width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .2s,color .2s;
+}
+.main-nav__tab:hover{color:var(--ivory-2)}
+.main-nav__tab.is-active{color:var(--gold-2)}
+.main-nav__tab.is-active::before{
+  content:"";position:absolute;top:-5px;left:50%;width:26px;height:2px;margin-left:-13px;
+  border-radius:2px;background:var(--gold);box-shadow:0 0 12px rgba(201,164,90,.65);
+}
+.main-nav__tab.is-active .icon{transform:translateY(-1px);filter:drop-shadow(0 0 8px rgba(201,164,90,.25))}
+
+.hub-screen{
+  display:flex;flex-direction:column;min-height:100dvh;
+  padding:0 clamp(16px,2.6vw,36px) calc(var(--main-nav-h) + env(safe-area-inset-bottom,0px));
+}
+.hub-main{
+  position:relative;z-index:2;flex:1;width:100%;margin:0 auto;
+  padding:clamp(8px,1.8vh,20px) 0 30px;
+  display:grid;gap:18px;align-content:start;
+}
+.hub-main--rank{max-width:1080px}
+.hub-main--mine{max-width:760px}
+.hub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hub-head__copy{min-width:0}
+.hub-kicker{
+  margin:0 0 7px;font-family:var(--font-cond);font-size:10px;line-height:1.5;
+  letter-spacing:.28em;color:var(--gold);text-transform:uppercase;
+}
+.hub-title{
+  margin:0;font-family:var(--font-cn);font-weight:500;
+  font-size:clamp(30px,4.2vw,50px);line-height:1.08;letter-spacing:.16em;color:var(--ivory);
+}
+.hub-lead{margin:10px 0 0;font-size:11.5px;line-height:1.85;letter-spacing:.04em;color:var(--muted)}
+.hub-head__actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.mine-body{display:grid;gap:14px;min-width:0}
+.mine-loading{
+  display:flex;align-items:center;justify-content:center;min-height:180px;
+  border:1px dashed var(--line-soft);font-family:var(--font-cn);font-size:13px;color:var(--muted-2);
+}
+.mine-panel{
+  padding:18px;border:1px solid var(--line);border-radius:var(--radius);
+  background:
+    radial-gradient(420px 180px at 100% 0%,rgba(34,80,61,.16),transparent 70%),
+    rgba(0,0,0,.18);
+}
+.mine-auth{display:grid;gap:0}
+.mine-auth__kicker{
+  margin:0 0 7px;font-family:var(--font-cond);font-size:9px;line-height:1.5;
+  letter-spacing:.28em;color:var(--gold);text-transform:uppercase;
+}
+.mine-auth__title{
+  margin:0;font-family:var(--font-cn);font-weight:500;
+  font-size:clamp(22px,3vw,31px);line-height:1.35;letter-spacing:.1em;color:var(--ivory);
+}
+.mine-auth .ec-form{margin-top:16px}
+.mine-social{
+  display:grid;gap:12px;padding:15px 16px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(201,164,90,.055),rgba(0,0,0,.14));
+}
+.mine-social__head{display:grid;gap:4px}
+.mine-social__actions{display:flex;gap:8px;flex-wrap:wrap}
+.mine-social__actions .mini-btn{flex:1 1 160px;padding:11px 14px;font-size:12px;letter-spacing:.12em}
+.mine-social__actions .icon{
+  width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.55;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.mine-logout{display:flex;justify-content:flex-end;padding-top:2px}
+.mine-logout .btn{min-width:150px}
+
+@media (max-width:760px){
+  .main-nav{padding-left:6px;padding-right:6px}
+  .main-nav__inner{max-width:none}
+  .hub-screen{padding-left:14px;padding-right:14px}
+  .hub-main{padding-top:8px;padding-bottom:22px}
+  .hub-title{font-size:clamp(29px,9vw,40px)}
+  .hub-lead{font-size:11px}
+  .mine-panel{padding:14px}
+  .mine-social{padding:12px}
+  .mine-social__actions .mini-btn{flex:1 1 100%}
+  .mine-logout .btn{width:100%}
+}
+
+
 </style>
 </head>
 <body>
@@ -1802,6 +1905,9 @@ a{color:inherit}
   <symbol id="i-copy" viewBox="0 0 24 24">
     <rect x="8" y="8" width="11" height="12" rx="1.5"/>
     <path d="M5 16V5.5A1.5 1.5 0 0 1 6.5 4H16"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24">
+    <path d="M8 5.2v13.6L19 12 8 5.2Z"/>
   </symbol>
 
   <symbol id="i-crown" viewBox="0 0 120 84">
@@ -1889,25 +1995,65 @@ a{color:inherit}
       </div>
     </main>
 
-    <footer class="title-footer title-footer--dock">
-      <button class="title-dock-account" id="accountBtn" type="button">
-        <span class="title-dock-avatar" id="dockAvatar">E</span>
-        <span class="title-dock-copy">
-          <b id="dockName">登录 / 注册</b>
-          <small id="dockSub">登录后可参与在线对战与排名</small>
+  </section>
+
+  <section class="screen hub-screen rank-screen" id="rankScreen" hidden>
+    <header class="topbar">
+      <div class="brand brand--small">
+        <span class="brand__mark"><span>E</span></span>
+        <span class="brand__text">
+          <strong>E牌</strong>
+          <small>SLAVE &amp; EMPEROR</small>
         </span>
-      </button>
-      <div class="title-dock-links">
-        <button class="title-dock-link" id="rankBtn" type="button">
-          <svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg>
-          <span>排行榜</span>
-        </button>
-        <button class="title-dock-link" id="friendsBtn" type="button">
-          <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
-          <span>好友</span>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn sound-btn" type="button" data-sound-toggle aria-label="音效" title="音效">
+          <svg class="icon" aria-hidden="true"><use href="#i-sound"></use></svg>
         </button>
       </div>
-    </footer>
+    </header>
+    <main class="hub-main hub-main--rank">
+      <div class="hub-head">
+        <div class="hub-head__copy">
+          <p class="hub-kicker">MONTHLY BOARD · 本月榜单</p>
+          <h1 class="hub-title">排行</h1>
+          <p class="hub-lead">按本月累计筹码排名，剧情与在线对局都会计入。</p>
+        </div>
+        <button class="mini-btn" type="button" data-rank-action="refresh">刷新</button>
+      </div>
+      <div id="rankBoardBody" class="rank-board">
+        <div class="rank-empty">正在读取本月排行榜…</div>
+      </div>
+    </main>
+  </section>
+
+  <section class="screen hub-screen mine-screen" id="mineScreen" hidden>
+    <header class="topbar">
+      <div class="brand brand--small">
+        <span class="brand__mark"><span>E</span></span>
+        <span class="brand__text">
+          <strong>E牌</strong>
+          <small>SLAVE &amp; EMPEROR</small>
+        </span>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn sound-btn" type="button" data-sound-toggle aria-label="音效" title="音效">
+          <svg class="icon" aria-hidden="true"><use href="#i-sound"></use></svg>
+        </button>
+      </div>
+    </header>
+    <main class="hub-main hub-main--mine">
+      <div class="hub-head">
+        <div class="hub-head__copy">
+          <p class="hub-kicker">PLAYER · 账号档案</p>
+          <h1 class="hub-title">我的</h1>
+          <p class="hub-lead">账号、战绩、好友与头像印记都在这里。</p>
+        </div>
+      </div>
+      <div id="mineBody" class="mine-body">
+        <div class="mine-loading">正在读取档案…</div>
+      </div>
+    </main>
   </section>
 
   <section class="screen game-screen" id="gameScreen" hidden>
@@ -2044,6 +2190,23 @@ a{color:inherit}
 
     <div class="sr-only" id="screenReaderStatus" aria-live="polite"></div>
   </section>
+
+  <nav class="main-nav" id="mainNav" aria-label="主导航">
+    <div class="main-nav__inner">
+      <button class="main-nav__tab is-active" type="button" data-main-tab="start" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+        <span>开始</span>
+      </button>
+      <button class="main-nav__tab" type="button" data-main-tab="rank">
+        <svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg>
+        <span>排行</span>
+      </button>
+      <button class="main-nav__tab" type="button" data-main-tab="mine">
+        <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+        <span>我的</span>
+      </button>
+    </div>
+  </nav>
 </div>
 
 <div id="modalRoot"></div>
@@ -2146,6 +2309,7 @@ a{color:inherit}
      ------------------------------------------------------------ */
   const state = {
     screen: 'title',
+    mainTab: 'start',
     sound: true,
     difficulty: 'normal',
     mode: 'story',
@@ -2219,6 +2383,9 @@ a{color:inherit}
   function cacheDom() {
     D.titleScreen = $('#titleScreen');
     D.gameScreen = $('#gameScreen');
+    D.rankScreen = $('#rankScreen');
+    D.mineScreen = $('#mineScreen');
+    D.mainNav = $('#mainNav');
     D.heroFan = $('#heroFan');
     D.startBtn = $('#startBtn');
     D.recordText = $('#recordText');
@@ -3020,19 +3187,48 @@ a{color:inherit}
     ];
   }
 
+  const MAIN_TABS = ['start', 'rank', 'mine'];
+
+  function setMainScreen(tab) {
+    if (!MAIN_TABS.includes(tab)) tab = 'start';
+    D.titleScreen.hidden = tab !== 'start';
+    if (D.rankScreen) D.rankScreen.hidden = tab !== 'rank';
+    if (D.mineScreen) D.mineScreen.hidden = tab !== 'mine';
+    D.gameScreen.hidden = true;
+    if (D.mainNav) {
+      D.mainNav.hidden = false;
+      $$('[data-main-tab]', D.mainNav).forEach(button => {
+        const active = button.dataset.mainTab === tab;
+        button.classList.toggle('is-active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+    }
+    state.screen = 'title';
+    state.mainTab = tab;
+    window.scrollTo(0, 0);
+  }
+
+  function showMainTab(tab) {
+    if (!MAIN_TABS.includes(tab) || state.modal) return;
+    setMainScreen(tab);
+    if (typeof onEcardMainTab === 'function') onEcardMainTab(tab);
+  }
+
   function showGameScreen() {
     D.titleScreen.hidden = true;
+    if (D.rankScreen) D.rankScreen.hidden = true;
+    if (D.mineScreen) D.mineScreen.hidden = true;
+    if (D.mainNav) D.mainNav.hidden = true;
     D.gameScreen.hidden = false;
     state.screen = 'game';
+    state.mainTab = null;
     window.scrollTo(0, 0);
     if (typeof onEcardGameScreen === 'function') onEcardGameScreen();
   }
 
   function showTitleScreen() {
-    D.gameScreen.hidden = true;
-    D.titleScreen.hidden = false;
-    state.screen = 'title';
-    window.scrollTo(0, 0);
+    setMainScreen('start');
     if (typeof onEcardTitleScreen === 'function') onEcardTitleScreen();
   }
 
@@ -3901,6 +4097,14 @@ a{color:inherit}
       if (target) toggleSound();
     });
 
+    if (D.mainNav) {
+      D.mainNav.addEventListener('click', event => {
+        const target = event.target && event.target.closest ? event.target.closest('[data-main-tab]') : null;
+        if (!target) return;
+        showMainTab(target.dataset.mainTab);
+      });
+    }
+
     document.addEventListener('keydown', handleKeydown);
 
     window.addEventListener('pointerdown', () => AudioFX.arm(), { once: true, passive: true });
@@ -3969,6 +4173,7 @@ a{color:inherit}
     bindEvents();
     if (typeof initSocial === 'function') initSocial();
     if (typeof initOnline === 'function') initOnline();
+    setMainScreen('start');
     if (debugMode) setupDebug();
   }
 
@@ -4064,6 +4269,7 @@ a{color:inherit}
   let accountRestorePromise = null;
   let accountRestoreDone = false;
   let rankRequestSeq = 0;
+  let mineRenderSeq = 0;
 
   if (!state.account) state.account = { token: '', player: null, rank: null };
   if (state.account.rank === undefined) state.account.rank = null;
@@ -4258,6 +4464,7 @@ a{color:inherit}
     ecWriteSessionToken('');
     renderAccountDock();
     if (typeof onEcardAccountChanged === 'function') onEcardAccountChanged({ loggedIn: false });
+    if (state.mainTab === 'mine' && typeof renderMineScreen === 'function') renderMineScreen();
     if (!options.silent) showToast('已退出登录');
   }
 
@@ -4282,8 +4489,8 @@ a{color:inherit}
     }
   }
 
-  function finishAccountAuth(token, player, message) {
-    const next = accountUi.next || 'account';
+  function finishAccountAuth(token, player, message, context) {
+    const next = context === 'mine' ? 'mine' : (accountUi.next || 'account');
     accountUi.next = 'account';
     accountUi.mode = 'login';
     accountUi.busy = false;
@@ -4296,8 +4503,13 @@ a{color:inherit}
       }
       return;
     }
+    if (context === 'mine') {
+      if (typeof renderMineScreen === 'function') renderMineScreen();
+      return;
+    }
     if (next === 'account' || next === 'profile') {
-      openAccountModal({ mode: 'profile', next: 'account' });
+      if (typeof showMainTab === 'function') showMainTab('mine');
+      else if (typeof renderMineScreen === 'function') renderMineScreen();
     }
   }
 
@@ -4346,7 +4558,66 @@ a{color:inherit}
       </div>`;
   }
 
-  function renderAuthFormHTML() {
+  function applyRegisterAvatarSelection(avatar, root) {
+    accountUi.avatar = ecAvatarSafe(avatar);
+    $$('[data-register-avatar]', root).forEach(choice => {
+      const active = choice.dataset.registerAvatar === accountUi.avatar;
+      choice.classList.toggle('is-on', active);
+      choice.setAttribute('aria-pressed', String(active));
+    });
+    const preview = $('.auth-avatar-preview', root);
+    if (preview) setAvatarElement(preview, accountUi.avatar);
+  }
+
+  function mineAuthHTML() {
+    const form = renderAuthFormHTML('mine');
+    return `<div class="mine-panel mine-auth">
+        <p class="mine-auth__kicker">${form.kicker}</p>
+        <h2 class="mine-auth__title">${form.title}</h2>
+        ${form.body}
+      </div>`;
+  }
+
+  function mineProfileHTML(player) {
+    return `<div class="mine-panel">${profileBodyHTML(player)}</div>
+      <section class="mine-social" aria-label="好友与对战">
+        <div class="mine-social__head">
+          <div class="ec-label">SOCIAL · 好友与对战</div>
+          <p class="ec-muted" style="margin:0">好友列表、附近牌手和在线牌桌都在这里。上线后，好友可以向你发起挑战。</p>
+        </div>
+        <div class="mine-social__actions">
+          <button class="mini-btn mini-btn--primary" type="button" data-mine-action="friends">
+            <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+            好友与社交
+          </button>
+          <button class="mini-btn" type="button" data-mine-action="nearby">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+            附近牌手
+          </button>
+        </div>
+      </section>
+      <div class="mine-logout">
+        <button class="btn" type="button" data-account-action="logout">退出登录</button>
+      </div>`;
+  }
+
+  async function renderMineScreen() {
+    const body = socialDom.mineBody;
+    if (!body) return;
+    const request = ++mineRenderSeq;
+    if (!state.account.player) {
+      body.innerHTML = '<div class="mine-loading">正在读取档案…</div>';
+    }
+    await ensureAccountRestored();
+    if (request !== mineRenderSeq || !body.isConnected) return;
+    body.innerHTML = state.account.player ? mineProfileHTML(state.account.player) : mineAuthHTML();
+  }
+
+  function renderAuthFormHTML(scope = 'modal') {
+    const isMine = scope === 'mine';
+    const fieldPrefix = isMine ? 'mineAccount' : 'account';
+    const formId = isMine ? 'mineAccountForm' : 'accountForm';
+    const context = isMine ? 'mine' : 'modal';
     const isRegister = accountUi.mode === 'register';
     const avatar = ecAvatarSafe(accountUi.avatar);
     const title = isRegister ? '注册牌手账号' : '登录牌手账号';
@@ -4356,14 +4627,14 @@ a{color:inherit}
       return {
         kicker,
         title,
-        body: `<form class="ec-form" id="accountForm" data-account-mode="login" novalidate>
+        body: `<form class="ec-form" id="${formId}" data-account-form="1" data-account-context="${context}" data-account-mode="login" novalidate>
             <div class="ec-field">
-              <label class="ec-label" for="accountName">昵称 · NICKNAME</label>
-              <input class="ec-input" id="accountName" name="name" type="text" maxlength="12" autocomplete="username" spellcheck="false" placeholder="输入牌手昵称" data-autofocus required>
+              <label class="ec-label" for="${fieldPrefix}Name">昵称 · NICKNAME</label>
+              <input class="ec-input" id="${fieldPrefix}Name" name="name" type="text" maxlength="12" autocomplete="username" spellcheck="false" placeholder="输入牌手昵称" data-autofocus required>
             </div>
             <div class="ec-field">
-              <label class="ec-label" for="accountPassword">密码 · PASSWORD</label>
-              <input class="ec-input" id="accountPassword" name="password" type="password" maxlength="64" autocomplete="current-password" placeholder="输入密码" required>
+              <label class="ec-label" for="${fieldPrefix}Password">密码 · PASSWORD</label>
+              <input class="ec-input" id="${fieldPrefix}Password" name="password" type="password" maxlength="64" autocomplete="current-password" placeholder="输入密码" required>
             </div>
             <p class="ec-note">登录后即可加入在线牌桌、邀请好友，并将每场战绩计入本月筹码榜。</p>
             <p class="ec-msg" role="alert" aria-live="polite"></p>
@@ -4379,7 +4650,7 @@ a{color:inherit}
     return {
       kicker,
       title,
-      body: `<form class="ec-form" id="accountForm" data-account-mode="register" novalidate>
+      body: `<form class="ec-form" id="${formId}" data-account-form="1" data-account-context="${context}" data-account-mode="register" novalidate>
           <div class="auth-avatar-row">
             ${ecAvatarHTML(avatar, 'auth-avatar-preview')}
             <div>
@@ -4391,12 +4662,12 @@ a{color:inherit}
             ${EC_AVATAR_ORDER.map(id => `<button class="avatar-choice${id === avatar ? ' is-on' : ''}" type="button" data-register-avatar="${id}" aria-label="头像 ${ecEscape(id)}" aria-pressed="${id === avatar}">${ecAvatarHTML(id)}</button>`).join('')}
           </div>
           <div class="ec-field">
-            <label class="ec-label" for="accountName">昵称 · NICKNAME</label>
-            <input class="ec-input" id="accountName" name="name" type="text" maxlength="12" autocomplete="username" spellcheck="false" placeholder="2–12 位字母、数字或中文" data-autofocus required>
+            <label class="ec-label" for="${fieldPrefix}Name">昵称 · NICKNAME</label>
+            <input class="ec-input" id="${fieldPrefix}Name" name="name" type="text" maxlength="12" autocomplete="username" spellcheck="false" placeholder="2–12 位字母、数字或中文" data-autofocus required>
           </div>
           <div class="ec-field">
-            <label class="ec-label" for="accountPassword">密码 · PASSWORD</label>
-            <input class="ec-input" id="accountPassword" name="password" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 8 位，包含字母与数字" required>
+            <label class="ec-label" for="${fieldPrefix}Password">密码 · PASSWORD</label>
+            <input class="ec-input" id="${fieldPrefix}Password" name="password" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 8 位，包含字母与数字" required>
           </div>
           <p class="ec-msg" role="alert" aria-live="polite"></p>
           <div class="ec-btn-row">
@@ -4441,12 +4712,13 @@ a{color:inherit}
 
   async function handleAccountSubmit(event) {
     const form = event.target;
-    if (!form || form.id !== 'accountForm') return;
+    if (!form || form.dataset.accountForm !== '1') return;
     event.preventDefault();
     if (accountUi.busy) return;
     const mode = form.dataset.accountMode === 'register' ? 'register' : 'login';
-    const nameInput = form.querySelector('#accountName');
-    const passwordInput = form.querySelector('#accountPassword');
+    const context = form.dataset.accountContext === 'mine' ? 'mine' : 'modal';
+    const nameInput = form.querySelector('[name="name"]');
+    const passwordInput = form.querySelector('[name="password"]');
     const message = form.querySelector('.ec-msg');
     const name = normalizeNickname(nameInput ? nameInput.value : '');
     const password = passwordInput ? passwordInput.value : '';
@@ -4487,7 +4759,7 @@ a{color:inherit}
       };
       if (mode === 'register') payload.avatar = ecAvatarSafe(accountUi.avatar);
       const data = await ecardRequest(ECARD_API.auth, payload);
-      finishAccountAuth(data.token, data.player, mode === 'register' ? '注册成功' : '登录成功');
+      finishAccountAuth(data.token, data.player, mode === 'register' ? '注册成功' : '登录成功', context);
     } catch (error) {
       if (message) {
         message.textContent = ecErrorText(error.code, '请求失败，请稍后重试。');
@@ -4503,14 +4775,14 @@ a{color:inherit}
   }
 
   function updateProfileAvatarSelection(avatar) {
-    const choices = $$('[data-profile-avatar]', D.modalRoot);
-    choices.forEach(choice => {
+    $$('[data-profile-avatar]').forEach(choice => {
       const active = choice.dataset.profileAvatar === avatar;
       choice.classList.toggle('is-on', active);
       choice.setAttribute('aria-pressed', String(active));
     });
-    const headAvatar = $('.account-head .ec-avatar', D.modalRoot);
-    if (headAvatar) setAvatarElement(headAvatar, avatar);
+    $$('.account-head .ec-avatar').forEach(headAvatar => {
+      setAvatarElement(headAvatar, avatar);
+    });
   }
 
   async function updateProfileAvatar(avatar) {
@@ -4674,21 +4946,26 @@ a{color:inherit}
 
   async function loadRankBoard() {
     const body = $('#rankBoardBody');
-    if (!body || !state.modal || state.modal.type !== 'rank') return;
+    if (!body || state.mainTab !== 'rank') return;
+    if (!apiAvailable()) {
+      body.innerHTML = '<div class="rank-empty">排行榜需要通过网站访问。</div>';
+      return;
+    }
     const request = ++rankRequestSeq;
     if (!body.dataset.loaded) {
       body.innerHTML = '<div class="rank-empty">正在读取本月排行榜…</div>';
     }
     try {
       const data = await ecardRequest(ECARD_API.social, { action: 'leaderboard' });
-      if (request !== rankRequestSeq || !state.modal || state.modal.type !== 'rank') return;
-      if (!document.getElementById('rankBoardBody')) return;
-      document.getElementById('rankBoardBody').innerHTML = leaderboardHTML(data);
-      document.getElementById('rankBoardBody').dataset.loaded = '1';
+      if (request !== rankRequestSeq || state.mainTab !== 'rank') return;
+      const current = document.getElementById('rankBoardBody');
+      if (!current) return;
+      current.innerHTML = leaderboardHTML(data);
+      current.dataset.loaded = '1';
       if (data.me && state.account) state.account.rank = data.me.rank;
     } catch (error) {
       const current = document.getElementById('rankBoardBody');
-      if (!current || request !== rankRequestSeq || !state.modal || state.modal.type !== 'rank') return;
+      if (!current || request !== rankRequestSeq || state.mainTab !== 'rank') return;
       if (error && error.status === 401 && state.account.token) {
         clearAccountSession({ silent: true });
       }
@@ -4696,24 +4973,13 @@ a{color:inherit}
     }
   }
 
-  async function openRankModal() {
-    if (!apiAvailable()) {
-      showToast('排行榜需要通过网站访问。');
-      return;
-    }
-    await ensureAccountRestored();
-    openModal({
-      type: 'rank',
-      size: 'wide',
-      kicker: 'MONTHLY BOARD · 本月榜单',
-      title: '筹码排行榜',
-      body: '<div id="rankBoardBody" class="rank-board"><div class="rank-empty">正在读取本月排行榜…</div></div>',
-      footer: `<button class="btn" type="button" data-rank-action="refresh">刷新</button>
-        <button class="btn btn--primary" type="button" data-modal-close data-autofocus>关闭</button>`,
-      closable: true
-    });
-    rankRequestSeq += 1;
-    loadRankBoard();
+  function openRankModal() {
+    if (typeof showMainTab === 'function') showMainTab('rank');
+  }
+
+  function onEcardMainTab(tab) {
+    if (tab === 'rank') loadRankBoard();
+    else if (tab === 'mine') renderMineScreen();
   }
 
   function renderAccountDockOnInit() {
@@ -4741,14 +5007,7 @@ a{color:inherit}
       return;
     }
     if (target.dataset.registerAvatar) {
-      accountUi.avatar = ecAvatarSafe(target.dataset.registerAvatar);
-      $$('[data-register-avatar]', D.modalRoot).forEach(choice => {
-        const active = choice.dataset.registerAvatar === accountUi.avatar;
-        choice.classList.toggle('is-on', active);
-        choice.setAttribute('aria-pressed', String(active));
-      });
-      const preview = $('.auth-avatar-preview', D.modalRoot);
-      if (preview) setAvatarElement(preview, accountUi.avatar);
+      applyRegisterAvatarSelection(target.dataset.registerAvatar, D.modalRoot);
       return;
     }
     if (target.dataset.profileAvatar) {
@@ -4773,30 +5032,58 @@ a{color:inherit}
     }
   }
 
+  function handleMineClick(event) {
+    const target = event.target && event.target.closest ? event.target.closest('button') : null;
+    if (!target) return;
+    if (target.dataset.accountSwitch) {
+      if (accountUi.busy) return;
+      accountUi.mode = target.dataset.accountSwitch === 'register' ? 'register' : 'login';
+      accountUi.next = 'mine';
+      renderMineScreen();
+      return;
+    }
+    if (target.dataset.registerAvatar) {
+      applyRegisterAvatarSelection(target.dataset.registerAvatar, socialDom.mineRoot);
+      return;
+    }
+    if (target.dataset.profileAvatar) {
+      updateProfileAvatar(target.dataset.profileAvatar);
+      return;
+    }
+    if (target.dataset.mineAction === 'friends' || target.dataset.mineAction === 'nearby') {
+      if (typeof AudioFX !== 'undefined') AudioFX.arm();
+      if (typeof playSfx === 'function') playSfx('click');
+      if (typeof openOnlineLobby === 'function') {
+        openOnlineLobby(target.dataset.mineAction === 'friends' ? 'friends' : 'nearby');
+      }
+      return;
+    }
+    if (target.dataset.accountAction === 'copy-code') {
+      const player = state.account.player;
+      if (player) copyTextToClipboard(player.code);
+    } else if (target.dataset.accountAction === 'logout') {
+      logoutAccount();
+    }
+  }
+
   function handleSocialModalSubmit(event) {
-    if (event.target && event.target.id === 'accountForm') handleAccountSubmit(event);
+    if (event.target && event.target.dataset && event.target.dataset.accountForm === '1') handleAccountSubmit(event);
   }
 
   function initSocial() {
-    socialDom.accountBtn = $('#accountBtn');
-    socialDom.dockAvatar = $('#dockAvatar');
-    socialDom.dockName = $('#dockName');
-    socialDom.dockSub = $('#dockSub');
-    socialDom.rankBtn = $('#rankBtn');
+    socialDom.mineRoot = $('#mineScreen');
+    socialDom.mineBody = $('#mineBody');
+    socialDom.rankRoot = $('#rankScreen');
 
-    if (socialDom.accountBtn) {
-      socialDom.accountBtn.addEventListener('click', () => {
-        openAccountModal({ mode: 'login', next: 'account' });
-      });
+    if (socialDom.mineRoot) {
+      socialDom.mineRoot.addEventListener('click', handleMineClick);
+      socialDom.mineRoot.addEventListener('submit', handleSocialModalSubmit);
     }
-    if (socialDom.rankBtn) {
-      socialDom.rankBtn.addEventListener('click', () => {
-        openRankModal();
-      });
+    if (socialDom.rankRoot) {
+      socialDom.rankRoot.addEventListener('click', handleSocialModalClick);
     }
     D.modalRoot.addEventListener('click', handleSocialModalClick);
     D.modalRoot.addEventListener('submit', handleSocialModalSubmit);
-    renderAccountDockOnInit();
     accountRestorePromise = restoreAccountSession();
   }
 
