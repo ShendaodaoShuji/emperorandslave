@@ -24,12 +24,27 @@
   - `auth.mjs`：注册、登录、会话恢复、退出、头像更新。
   - `social.mjs`：月度排行榜、好友申请/处理/移除、搜索、剧情战绩上报。
   - `online.mjs`：在线状态、附近匹配、挑战协议、权威房间状态机、在线战绩结算。
-- `netlify/lib/ecard-core.mjs`：账号、会话、玩家数据、排名与通用 Blob 工具。
+- `netlify/lib/ecard-core.mjs`：账号、会话、玩家数据、排名与通用数据工具。
 - `netlify/lib/ecard-game.mjs`：十二局对局、发牌、落牌、和局延迟结算、加赛与胜负逻辑。
-- `@netlify/blobs`：使用名为 `ecard` 的强一致 Blob 存储。无需额外环境变量，Netlify 运行时自动注入连接信息。
+- `netlify/lib/store.mjs`：存储后端选择。配置 Supabase 时使用 Supabase Postgres，否则回退到 Netlify Blobs。
+- `netlify/lib/supabase-store.mjs`：用 Supabase REST + 原子 RPC 模拟原来的 KV 存储接口。
+- `supabase/ecard_schema.sql`：Supabase Postgres 的 `ecard_kv` 表、版本触发器与原子写入函数。
+
+## 接入 Supabase
+
+1. 在 Supabase 项目的 SQL Editor 中执行 `supabase/ecard_schema.sql`（可重复执行）。
+2. 在 Netlify 站点环境变量中设置：
+   - `SUPABASE_URL`：`https://<project-ref>.supabase.co`
+   - `SUPABASE_SERVICE_ROLE_KEY`：Supabase 项目设置里的 `service_role` key（只在服务端使用，不要提交到 Git）
+   - `ECARD_STORAGE=supabase`：显式切换到 Supabase。只配置前两个变量不会切换线上，这样可以在建表完成前安全部署代码；设为 `blobs` 可强制切回原存储。
+3. 重新部署。
+
+本地的 `.env.example` 是模板；`.env` 已被 `.gitignore` 忽略。未配置 Supabase 时，线上会继续使用原来的 Netlify Blobs 数据，因此可以安全地逐步切换。
+
+> 已在使用 Netlify Blobs 的站点如需保留旧账号、好友或战绩，请在切换前先做一次数据迁移；否则新环境从空库开始。
 
 ## 本地开发
 
 - 页面必须通过 HTTP(S) 访问，`file://` 可运行剧情模式，但无法使用账号与在线接口。
 - 安装依赖后，可在 Netlify Dev 或任意静态 + Functions 本地运行时中启动。
-- 接口与房间逻辑的集成测试脚本位于工作区 `ecard-build/`，使用内存 Blob 替代真实存储。
+- 接口与房间逻辑的集成测试脚本位于工作区 `ecard-build/`，使用内存 Blob 替代真实存储；`ecard-build/supabase-store-test.mjs` 用模拟 REST 服务验证 Supabase 适配器契约。

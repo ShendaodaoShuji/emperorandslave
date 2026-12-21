@@ -1,15 +1,68 @@
-import { getStore } from '@netlify/blobs';
+import { getStore as getBlobStore } from '@netlify/blobs';
+import { SupabaseKvStore } from './supabase-store.mjs';
 
 let productionStore = null;
+let productionSignature = '';
+
+function envTrim(name) {
+  const value = process.env[name];
+  return value && String(value).trim() ? String(value).trim() : '';
+}
+
+function normalizeSupabaseUrl(raw) {
+  const value = String(raw || '').trim();
+  if (!value) return '';
+  return value
+    .replace(/\/+$/, '')
+    .replace(/\/(rest|storage)\/v1$/i, '')
+    .replace(/\/+$/, '');
+}
+
+function createBlobStore() {
+  return getBlobStore({ name: 'ecard', consistency: 'strong' });
+}
 
 /**
- * Every function in this project uses one strongly consistent Blobs store.
- * Tests can inject an in-memory store via globalThis.__ECARD_TEST_STORE__.
+ * Storage selection:
+ * - ECARD_STORAGE=supabase    → require SUPABASE_URL + service key and use Postgres
+ * - ECARD_STORAGE=blobs, unset: use the original Netlify Blobs store
+ *
+ * Supabase credentials alone do not switch the live site; the explicit flag
+ * prevents a deployment from switching before the SQL schema exists.
+ * Tests can still inject globalThis.__ECARD_TEST_STORE__.
  */
+function storageConfig() {
+  const forced = envTrim('ECARD_STORAGE').toLowerCase();
+  const supabaseUrl = normalizeSupabaseUrl(envTrim('SUPABASE_URL'));
+  const supabaseKey = envTrim('SUPABASE_SERVICE_ROLE_KEY') || envTrim('SUPABASE_SECRET_KEY');
+  const hasSupabase = !!(supabaseUrl && supabaseKey);
+
+  if (forced === 'supabase') {
+    if (!hasSupabase) {
+      throw new Error('ECARD_STORAGE=supabase requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY');
+    }
+    return {
+      signature: `supabase:${supabaseUrl}`,
+      create: () => new SupabaseKvStore({ url: supabaseUrl, key: supabaseKey })
+    };
+  }
+
+  if (forced && forced !== 'blobs') {
+    throw new Error(`Unknown ECARD_STORAGE value: ${forced}`);
+  }
+
+  return {
+    signature: 'netlify-blobs',
+    create: createBlobStore
+  };
+}
+
 export function db() {
   if (globalThis.__ECARD_TEST_STORE__) return globalThis.__ECARD_TEST_STORE__;
-  if (!productionStore) {
-    productionStore = getStore({ name: 'ecard', consistency: 'strong' });
+  const config = storageConfig();
+  if (!productionStore || productionSignature !== config.signature) {
+    productionStore = config.create();
+    productionSignature = config.signature;
   }
   return productionStore;
 }
@@ -42,3 +95,5 @@ export async function listKeys(prefix) {
   }
   return keys;
 }
+
+export { db as rawStore };
